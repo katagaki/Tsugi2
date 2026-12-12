@@ -145,7 +145,7 @@ struct KatsuView: View {
                             } label: {
                                 Image(systemName: "location.fill")
                                     .font(.system(size: 18.0, weight: .medium))
-                                    .foregroundStyle(.accent)
+                                    .foregroundStyle(Color.primary)
                                     .frame(width: 48.0, height: 48.0)
                             }
                             .glassEffect(.regular.interactive(), in: .circle)
