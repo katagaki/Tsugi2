@@ -75,7 +75,6 @@ enum FavoritesStore {
             return try ModelContainer(for: schema, configurations: configuration)
         } catch {
             log("Could not open favorites store: \(error.localizedDescription)", level: .error)
-            // swiftlint:disable:next force_try
             return try! ModelContainer(for: schema, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
         }
     }()

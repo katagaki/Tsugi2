@@ -67,7 +67,6 @@ enum ScreenshotScene: String {
             try? FileManager.default.removeItem(at: URL(filePath: url.path() + suffix))
         }
         let configuration = ModelConfiguration("Screenshots", schema: schema, url: url, cloudKitDatabase: .none)
-        // swiftlint:disable:next force_try
         let container = try! ModelContainer(for: schema, configurations: configuration)
         Self.stagedContainer = container
         let context = container.mainContext

@@ -1,6 +1,0 @@
-disabled_rules:
-  - todo
-
-analyzer_rules:
-  - unused_declaration
-  - unused_import
