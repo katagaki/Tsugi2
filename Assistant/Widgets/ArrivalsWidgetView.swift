@@ -267,7 +267,7 @@ private struct ServiceNumberPlate: View {
     var serviceNo: String
 
     var body: some View {
-        BusNumberPlateView(carouselDisplayMode: .constant(.minimal), serviceNo: serviceNo)
+        BusNumberPlateView(serviceNo: serviceNo, width: 56.0, fontSize: 16.0, cornerRadius: 6.0)
             .frame(height: 24.0)
     }
 

@@ -53,6 +53,18 @@ private struct Dependency: Identifiable {
             """
         ),
         Dependency(
+            name: "Singapore Rail Data",
+            licenseText: """
+            This app uses MRT and LRT station and line data from cheeaun/sgraildata. For more information, visit https://github.com/cheeaun/sgraildata.
+            """
+        ),
+        Dependency(
+            name: "data.gov.sg",
+            licenseText: """
+            Contains information from the Fare Structure for MRTs and LRTs dataset accessed from data.gov.sg, which is made available under the terms of the Singapore Open Data Licence version 1.0 (https://data.gov.sg/open-data-licence).
+            """
+        ),
+        Dependency(
             name: "Polyline",
             licenseText: """
             The MIT License (MIT)

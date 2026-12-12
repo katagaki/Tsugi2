@@ -12,6 +12,7 @@ struct KatsuView: View {
 
     @Environment(NavigationManager.self) var navigationManager
     @Environment(CoordinateManager.self) var coordinateManager
+    @Environment(DataManager.self) var dataManager
     @Environment(Toaster.self) var toaster
 
     @Namespace var mapScope
@@ -48,6 +49,38 @@ struct KatsuView: View {
         GeometryReader { metrics in
             MapReader { proxy in
                 Map(position: $position, scope: mapScope) {
+                    if dataManager.showsMRTOnMap, let network = dataManager.mrtNetwork {
+                        ForEach(network.lines) { line in
+                            ForEach(Array(line.segments.enumerated()), id: \.offset) { _, segment in
+                                let coords = segment.map(\.clCoordinate)
+                                MapPolyline(coordinates: coords)
+                                    .stroke(.white.opacity(0.85), style: StrokeStyle(
+                                        lineWidth: line.isLRT ? 3.0 : 5.0,
+                                        lineCap: .round,
+                                        lineJoin: .round
+                                    ))
+                                    .mapOverlayLevel(level: .aboveRoads)
+                                MapPolyline(coordinates: coords)
+                                    .stroke(line.color, style: StrokeStyle(
+                                        lineWidth: line.isLRT ? 1.8 : 3.2,
+                                        lineCap: .round,
+                                        lineJoin: .round
+                                    ))
+                                    .mapOverlayLevel(level: .aboveRoads)
+                            }
+                        }
+                        ForEach(visibleMRTStations(from: network)) { station in
+                            Annotation(station.name, coordinate: station.coordinate, anchor: .center) {
+                                Button {
+                                    openMRTStation(station)
+                                } label: {
+                                    mrtStationMarker(for: station)
+                                }
+                                .buttonStyle(.plain)
+                            }
+                            .annotationTitles(mapSpan < 0.06 || dataManager.selectedMRTStation?.id == station.id ? .visible : .hidden)
+                        }
+                    }
                     ForEach(coordinateManager.coordinates, id: \.id) { coordinate in
                         if isRouteStop(coordinate) && mapSpan >= 0.012 {
                             // Routes pass dozens of stops, so zoomed out they are dots, and hidden further out
@@ -134,6 +167,11 @@ struct KatsuView: View {
                         .presentationBackgroundInteraction(.enabled)
                         .interactiveDismissDisabled()
                 }
+                .overlay(alignment: .topTrailing) {
+                    MoreMenu()
+                        .padding(.trailing, 16.0)
+                        .padding(.top, 16.0)
+                }
                 .overlay(alignment: .bottomTrailing) {
                     // Sits just above the sheet so it is within reach, and moves with it
                     ZStack {
@@ -173,9 +211,27 @@ struct KatsuView: View {
                 .onChange(of: coordinateManager.updateCameraFlag) { _, _ in
                     updateCamera()
                 }
+                .onChange(of: dataManager.selectedMRTStation) { _, station in
+                    guard let station else { return }
+                    withAnimation(.smooth) {
+                        dataManager.showsMRTOnMap = true
+                        position = .region(MKCoordinateRegion(
+                            center: station.coordinate,
+                            span: MKCoordinateSpan(latitudeDelta: 0.025, longitudeDelta: 0.025)
+                        ))
+                    }
+                }
+                .task {
+                    try? await dataManager.reloadMRTData()
+                }
                 .onMapCameraChange(frequency: .onEnd) { context in
                     mapSpan = context.region.span.latitudeDelta
                     camera = context.camera
+                }
+                .onChange(of: navigationManager.mainPath.count) { oldCount, newCount in
+                    if newCount > oldCount && selectedDetent == .collapsed {
+                        selectedDetent = .half
+                    }
                 }
                 .onChange(of: selectedDetent) { _, newDetent in
                     // The fully expanded sheet covers the map, so the inset is left as it was
@@ -244,6 +300,37 @@ struct KatsuView: View {
             position = .region(MKCoordinateRegion(center: point, latitudinalMeters: 500.0, longitudinalMeters: 500.0))
         } else {
             position = .automatic
+        }
+    }
+
+    private func visibleMRTStations(from network: MRTNetwork) -> [MRTStation] {
+        if mapSpan >= 0.14 {
+            return network.stations.filter { $0.codes.count > 1 || $0.id == dataManager.selectedMRTStation?.id }
+        } else if mapSpan >= 0.06 {
+            return network.stations.filter { !$0.isLRT || $0.id == dataManager.selectedMRTStation?.id }
+        }
+        return network.stations
+    }
+
+    @ViewBuilder
+    private func mrtStationMarker(for station: MRTStation) -> some View {
+        let isSelected = dataManager.selectedMRTStation?.id == station.id
+        let isInterchange = station.codes.count > 1
+        let size: CGFloat = isSelected ? 13.0 : (isInterchange ? 8.0 : 6.0)
+
+        Circle()
+            .fill(isSelected ? station.primaryColor : .white)
+            .stroke(station.primaryColor, lineWidth: isSelected ? 2.5 : (isInterchange ? 2.0 : 1.5))
+            .frame(width: size, height: size)
+            .frame(width: 28.0, height: 28.0)
+            .contentShape(.circle)
+    }
+
+    private func openMRTStation(_ station: MRTStation) {
+        dataManager.selectedMRTStation = station
+        navigationManager.push(ViewPath.mrtStation(station))
+        if selectedDetent != .half {
+            selectedDetent = .half
         }
     }
 }

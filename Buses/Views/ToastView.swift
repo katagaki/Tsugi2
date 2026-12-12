@@ -40,6 +40,7 @@ struct ToastView: View {
         }
         .padding(.horizontal, 16.0)
         .padding(.vertical, 12.0)
+        .frame(minHeight: 48.0)
         .background {
             // A faint wash of the toast's color, so its kind can be told apart at a glance
             LinearGradient(colors: [toastType.tint.opacity(0.28), toastType.tint.opacity(0.04)],

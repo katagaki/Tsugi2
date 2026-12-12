@@ -23,6 +23,15 @@ class DataManager {
     var busRoutePolylines: [BusRoutePolyline] = []
     var isBusRoutePolylinesLoaded: Bool = false
 
+    var mrtNetwork: MRTNetwork?
+    var mrtFareTable: MRTFareTable?
+    var mrtUpdatedAt: Date?
+    var isMRTDataLoading: Bool = false
+    var showsMRTOnMap: Bool = true
+    var selectedMRTStation: MRTStation?
+    var mrtFocusStation: MRTStation?
+    @ObservationIgnored lazy var mrtDistanceData: MRTDistanceData = MRTDataService.loadBundledDistances()
+
     var updatedDate: String = ""
     var updatedTime: String = ""
 

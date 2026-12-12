@@ -15,6 +15,8 @@ enum TransitCache {
         case busStops = "BusStops"
         case busRoutes = "BusRoutes"
         case busRoutePolylines = "BusRoutePolylines"
+        case mrtNetwork = "MRTNetwork"
+        case mrtFares = "MRTFares"
     }
 
     struct Cached<Value> {

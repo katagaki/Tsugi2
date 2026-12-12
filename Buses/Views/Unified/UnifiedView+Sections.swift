@@ -14,9 +14,13 @@ extension UnifiedView {
 
     // MARK: - List Content
 
+    private var isShowingSearchResults: Bool {
+        searchTerm.trimmingCharacters(in: .whitespaces).count > 1
+    }
+
     @ViewBuilder var listContent: some View {
         List {
-            if searchTerm.trimmingCharacters(in: .whitespaces).count > 1 {
+            if isShowingSearchResults {
                 searchResultsSection
             } else {
                 locationsSection
@@ -25,6 +29,7 @@ extension UnifiedView {
         }
         .listStyle(.insetGrouped)
         .listSectionSpacing(.compact)
+        .contentMargins(.top, isShowingSearchResults ? 0.0 : nil, for: .scrollContent)
         .environment(\.editMode, isEditing ? .constant(.active) : .constant(.inactive))
         .navigationDestination(for: ViewPath.self) { viewPath in
             navigationDestinationView(for: viewPath)
@@ -37,10 +42,6 @@ extension UnifiedView {
         .searchable(text: $searchTerm)
         .searchFocused($isSearchFocused)
         .toolbar {
-            ToolbarItemGroup(placement: .topBarLeading) {
-                MoreMenu()
-            }
-            ToolbarSpacer(.fixed, placement: .topBarLeading)
             ToolbarItemGroup(placement: .topBarLeading) {
                 Button {
                     isNotificationsSheetPresented = true
@@ -72,22 +73,6 @@ extension UnifiedView {
         }
         .toolbar {
             DefaultToolbarItem(kind: .search, placement: .bottomBar)
-            ToolbarSpacer(.fixed, placement: .bottomBar)
-            ToolbarItemGroup(placement: .bottomBar) {
-                Button {
-                    navigationManager.push(ViewPath.mrtMap)
-                } label: {
-                    Image(systemName: "tram.fill")
-                }
-            }
-            ToolbarSpacer(.fixed, placement: .bottomBar)
-            ToolbarItemGroup(placement: .bottomBar) {
-                Button {
-                    navigationManager.push(ViewPath.fareCalculator)
-                } label: {
-                    Image(systemName: "dollarsign.circle")
-                }
-            }
         }
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $isNotificationsSheetPresented) {
@@ -119,12 +104,12 @@ extension UnifiedView {
                            showsAddToLocationButton: false)
         case .busStop(let busStop):
             BusStopView(busStop: busStop)
-        case .mrtMap:
-            LoadingWebView(url: URL(string: "https://www.lta.gov.sg/content/ltagov/en/map/train.html")!)
-                .navigationTitle("ViewTitle.MRTMap")
+        case .mrtStation(let station):
+            MRTStationView(station: station)
         case .fareCalculator:
-            LoadingWebView(url: URL(string: "https://www.lta.gov.sg/content/ltagov/en/map/fare-calculator.html")!)
-                .navigationTitle("ViewTitle.FareCalculator")
+            MRTFareCalculatorView()
+        case .fareCalculatorFrom(let stationID):
+            MRTFareCalculatorView(initialOriginID: stationID)
         case .moreLicenses:
             MoreLicensesView()
         }
@@ -133,14 +118,29 @@ extension UnifiedView {
     // MARK: - Search Results
 
     @ViewBuilder var searchResultsSection: some View {
-        Section {
-            ForEach(searchResults, id: \.code) { stop in
-                NavigationLink(value: ViewPath.busStop(stop)) {
-                    ListBusStopRow(busStop: .constant(stop))
+        if !mrtSearchResults.isEmpty {
+            Section("Search.TrainStations") {
+                ForEach(mrtSearchResults) { station in
+                    NavigationLink(value: ViewPath.mrtStation(station)) {
+                        HStack(spacing: 8.0) {
+                            Text(station.name)
+                                .font(Font.custom("LTA-Identity", size: 17.0))
+                                .foregroundStyle(.primary)
+                            Spacer()
+                            MRTStationCodeBadges(codes: station.codes, compact: true)
+                        }
+                    }
                 }
             }
-        } header: {
-            Text("Directory.SearchResults")
+        }
+        if !searchResults.isEmpty {
+            Section("Search.BusStops") {
+                ForEach(searchResults, id: \.code) { stop in
+                    NavigationLink(value: ViewPath.busStop(stop)) {
+                        ListBusStopRow(busStop: .constant(stop))
+                    }
+                }
+            }
         }
     }
 

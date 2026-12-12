@@ -34,6 +34,7 @@ struct UnifiedView: View {
     @State var searchTerm: String = ""
     @State var previousSearchTerm: String = ""
     @State var searchResults: [BusStop] = []
+    @State var mrtSearchResults: [MRTStation] = []
     @FocusState var isSearchFocused: Bool
 
     // Nearby
@@ -100,10 +101,16 @@ struct UnifiedView: View {
             if searchTermTrimmed.count > 1 {
                 if searchTermTrimmed.contains(previousSearchTerm) {
                     searchResults = searchResults.filter { $0.matches(searchTermTrimmed) }
+                    mrtSearchResults = mrtSearchResults.filter { $0.matches(searchTermTrimmed) }
                 } else {
                     searchResults = dataManager.busStops.filter { $0.matches(searchTermTrimmed) }
+                    mrtSearchResults = (dataManager.mrtNetwork?.stations ?? []).filter { $0.matches(searchTermTrimmed) }
                 }
                 previousSearchTerm = searchTermTrimmed
+            } else {
+                searchResults = []
+                mrtSearchResults = []
+                previousSearchTerm = ""
             }
         }
         .onChange(of: locationManager.authorizationStatus) { _, newValue in

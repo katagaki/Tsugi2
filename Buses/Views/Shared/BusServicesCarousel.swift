@@ -12,15 +12,24 @@ struct BusServicesCarousel: View {
     @Environment(\.scenePhase) var scenePhase
     @Environment(DataManager.self) var dataManager
     @Environment(FavoritesManager.self) var favorites
-    @AppStorage(SettingsKey.carouselDisplayMode) var carouselDisplayMode: CarouselDisplayMode = .full
 
     var dataDisplayMode: DataDisplayMode
 
     @State var isInitialDataLoaded: Bool = false
     @State var busServices: [BusService] = []
+    @State private var carouselWidth: CGFloat = 360.0
     var locationName: String
     var busStopCode: String?
     var favoriteLocation: FavoriteLocation?
+
+    private static let visibleItemCount: CGFloat = 4.3
+    private static let itemSpacing: CGFloat = 8.0
+    private static let horizontalMargin: CGFloat = 16.0
+
+    private var itemWidth: CGFloat {
+        let leadingAndGaps = Self.horizontalMargin + floor(Self.visibleItemCount) * Self.itemSpacing
+        return max(56.0, (carouselWidth - leadingAndGaps) / Self.visibleItemCount)
+    }
 
     let timer = Timer.publish(every: 10.0, tolerance: 5.0, on: .main, in: .common).autoconnect()
 
@@ -39,54 +48,36 @@ struct BusServicesCarousel: View {
                 }
             } else if busServices.count > 0 {
                 ScrollView(.horizontal, showsIndicators: false) {
-                    LazyHStack(spacing: 8.0) {
+                    LazyHStack(spacing: Self.itemSpacing) {
                         ForEach(busServices, id: \.hashValue) { bus in
                             NavigationLink(value: ViewPath.busService(bus,
                                                                       atLocation: locationName,
                                                                       forBusStopCode: busStopCode ?? "")) {
                                 VStack(alignment: .center, spacing: 2.0) {
                                     BusNumberPlateView(
-                                        carouselDisplayMode: $carouselDisplayMode,
                                         serviceNo: bus.serviceNo,
+                                        width: itemWidth,
+                                        fontSize: 22.0,
+                                        cornerRadius: 9.0,
                                         hasOutline: true
                                     )
                                     Group {
-                                        switch carouselDisplayMode {
-                                        case .full:
-                                            Text(bus.nextBus?.estimatedArrivalTimeAsDate()?.arrivalFormat(style: .short) ??
-                                                 localized("Shared.BusArrival.NotInService"))
-                                            .font(.system(size: 16.0))
+                                        Text(bus.nextBus?.estimatedArrivalTimeAsDate()?.arrivalFormat(style: .short) ??
+                                             localized("Shared.BusArrival.NotInService"))
+                                            .font(.system(size: 15.0))
                                             .foregroundColor(.primary)
                                             .lineLimit(1)
-                                            Text(bus.nextBus2?.estimatedArrivalTimeAsDate()?.arrivalFormat() ?? " ")
-                                                .font(.system(size: 16.0))
-                                                .foregroundColor(.secondary)
-                                                .lineLimit(1)
-                                        case .small:
-                                            Text(bus.nextBus?.estimatedArrivalTimeAsDate()?
-                                                .arrivalFormat(style: .abbreviated) ??
-                                                 localized("Shared.BusArrival.NotInService"))
-                                            .font(.system(size: 14.0))
-                                            .foregroundColor(.primary)
-                                            .lineLimit(1)
-                                            Text(bus.nextBus2?.estimatedArrivalTimeAsDate()?
-                                                .arrivalFormat(style: .abbreviated) ?? " ")
-                                            .font(.system(size: 14.0))
+                                            .minimumScaleFactor(0.8)
+                                        Text(bus.nextBus2?.estimatedArrivalTimeAsDate()?.arrivalFormat() ?? " ")
+                                            .font(.system(size: 15.0))
                                             .foregroundColor(.secondary)
                                             .lineLimit(1)
-                                        case .minimal:
-                                            Text(bus.nextBus?.estimatedArrivalTimeAsDate()?
-                                                .arrivalFormat(style: .abbreviated) ??
-                                                 localized("Shared.BusArrival.NotInService"))
-                                            .font(.system(size: 12.0))
-                                            .foregroundColor(.primary)
-                                            .lineLimit(1)
-                                        }
+                                            .minimumScaleFactor(0.8)
                                     }
                                     .offset(y: fontHackOffset)
                                 }
-                                .frame(minWidth: carouselDisplayMode.width(),
-                                       maxWidth: carouselDisplayMode.width(),
+                                .frame(minWidth: itemWidth,
+                                       maxWidth: itemWidth,
                                        minHeight: 0,
                                        maxHeight: .infinity,
                                        alignment: .center)
@@ -94,7 +85,12 @@ struct BusServicesCarousel: View {
                         }
                     }
                 }
-                .contentMargins(.horizontal, 16.0, for: .scrollContent)
+                .contentMargins(.horizontal, Self.horizontalMargin, for: .scrollContent)
+                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { newWidth in
+                    if newWidth > 0 {
+                        carouselWidth = newWidth
+                    }
+                }
             } else {
                 HStack(alignment: .center) {
                     if dataDisplayMode == .favoriteLocationCustomData {
