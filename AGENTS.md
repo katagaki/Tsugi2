@@ -25,8 +25,6 @@ xcodebuild -project "Buses 2.xcodeproj" -scheme Buses \
   -destination 'generic/platform=iOS Simulator' build CODE_SIGNING_ALLOWED=NO
 ```
 
-SwiftLint runs as a build phase; keep new code free of lint warnings.
-
 Unsigned builds have no entitlements, so the App Group, widget configuration and App Intents do not work in them. To test those on a simulator, sign ad hoc instead:
 
 ```sh

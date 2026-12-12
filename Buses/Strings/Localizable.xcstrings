@@ -6190,6 +6190,183 @@
         }
       }
     },
+    "Intents.BusStop.Description" : {
+      "comment" : "Siri and Shortcuts: bus stop parameter description, also read by Siri to fill in the parameter",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A bus stop in Singapore, found by its name or five-digit bus stop code."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "シンガポールのバス停。名前または5桁のバス停コードで検索します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "싱가포르의 버스 정류장. 이름 또는 5자리 정류장 코드로 찾습니다."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perhentian bas di Singapura, dicari mengikut nama atau kod perhentian bas lima digit."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "சிங்கப்பூரில் உள்ள ஒரு பேருந்து நிறுத்தம். அதன் பெயர் அல்லது ஐந்து இலக்க நிறுத்தக் குறியீட்டின் மூலம் கண்டறியப்படும்."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ป้ายรถเมล์ในสิงคโปร์ ค้นหาได้ด้วยชื่อหรือรหัสป้ายรถเมล์ห้าหลัก"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Một trạm xe buýt ở Singapore, tìm theo tên hoặc mã trạm gồm năm chữ số."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新加坡的巴士站，可按名称或五位数巴士站代码查找。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新加坡的巴士站，可按名稱或五位數巴士站代碼尋找。"
+          }
+        }
+      }
+    },
+    "Intents.Service.Description" : {
+      "comment" : "Siri and Shortcuts: bus service parameter description, also read by Siri to fill in the parameter",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A bus service number, such as 190 or 67A. Leave empty to get every service at the bus stop."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "190や67Aなどのバスの系統番号。空欄にすると、バス停のすべてのバスを取得します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "190 또는 67A와 같은 버스 노선 번호. 비워 두면 정류장의 모든 노선을 가져옵니다."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nombor perkhidmatan bas, seperti 190 atau 67A. Biarkan kosong untuk mendapatkan semua perkhidmatan di perhentian bas."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "190 அல்லது 67A போன்ற பேருந்து சேவை எண். நிறுத்தத்தில் உள்ள அனைத்து சேவைகளையும் பெற காலியாக விடவும்."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "หมายเลขสายรถเมล์ เช่น 190 หรือ 67A เว้นว่างไว้เพื่อดูทุกสายที่ป้าย"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Số tuyến xe buýt, chẳng hạn như 190 hoặc 67A. Để trống để xem tất cả các tuyến tại trạm."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "巴士服务号码，例如190或67A。留空则获取该巴士站的所有巴士服务。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "巴士路線號碼，例如 190 或 67A。留空則取得該巴士站的所有路線。"
+          }
+        }
+      }
+    },
+    "Intents.Location.Description" : {
+      "comment" : "Siri and Shortcuts: location parameter description, also read by Siri to fill in the parameter",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One of the locations saved in Buses, found by its name."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Busesに保存した場所。名前で検索します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buses에 저장한 장소. 이름으로 찾습니다."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salah satu lokasi yang disimpan dalam Buses, dicari mengikut nama."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buses இல் சேமிக்கப்பட்ட இடங்களில் ஒன்று. அதன் பெயரின் மூலம் கண்டறியப்படும்."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ตำแหน่งที่บันทึกไว้ใน Buses ค้นหาได้ด้วยชื่อ"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Một trong các địa điểm đã lưu trong Buses, tìm theo tên."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存在Buses中的地点，可按名称查找。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "儲存在巴士精靈中的地點，可按名稱尋找。"
+          }
+        }
+      }
+    },
     "Intents.GetArrivals.Title" : {
       "comment" : "Siri and Shortcuts action",
       "localizations" : {

@@ -298,11 +298,16 @@ extension UnifiedView {
                         }
                     } label: {
                         Image(systemName: "rectangle.stack.badge.plus")
-                            .font(.system(size: 14.0))
+                            .font(.system(size: 15.0, weight: .medium))
+                            .foregroundStyle(Color.primary)
+                            .frame(width: 34.0, height: 34.0)
+                            .background(Color.primary.opacity(0.12), in: .circle)
                     }
                     .buttonStyle(.borderless)
                 }
             }
+            // As tall as the button, so rows without one line up with the rest
+            .frame(minHeight: 34.0)
             .padding(.horizontal)
             BusServicesCarousel(
                 dataDisplayMode: .busStop,
@@ -311,7 +316,8 @@ extension UnifiedView {
                 favoriteLocation: nil
             )
         }
-        .listRowInsets(EdgeInsets(top: 16.0, leading: 0.0, bottom: 16.0, trailing: 0.0))
+        // The title line is taller than its text to fit the button, so less room is needed above it
+        .listRowInsets(EdgeInsets(top: 10.0, leading: 0.0, bottom: 16.0, trailing: 0.0))
     }
 
 }

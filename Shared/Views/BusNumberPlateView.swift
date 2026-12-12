@@ -13,6 +13,9 @@ struct BusNumberPlateView: View {
 
     @State var serviceNo: String
 
+    /// Keeps the plate apart from what shows through a translucent background.
+    var hasOutline: Bool = false
+
     var body: some View {
         HStack(alignment: .center) {
             Text(serviceNo)
@@ -26,6 +29,12 @@ struct BusNumberPlateView: View {
         .background {
             Color("PlateColor")
                 .clipShape(RoundedRectangle(cornerRadius: carouselDisplayMode.cornerRadius()))
+                .overlay {
+                    if hasOutline {
+                        RoundedRectangle(cornerRadius: carouselDisplayMode.cornerRadius())
+                            .strokeBorder(.white.opacity(0.18), lineWidth: 1.0)
+                    }
+                }
         }
         .frame(minWidth: carouselDisplayMode.width(),
                maxWidth: carouselDisplayMode.width(),

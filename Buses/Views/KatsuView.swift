@@ -25,7 +25,26 @@ struct KatsuView: View {
     /// Holds the location button where it was when the inset changes, so that it can glide to its new place.
     @State var locationButtonShift: CGFloat = 0.0
 
+    /// Wide enough for the list to sit beside the map, as on the inner display of an unfolded iPhone.
+    static let sideBySideMinimumWidth: CGFloat = 600.0
+
     var body: some View {
+        GeometryReader { metrics in
+            if #available(iOS 27.1, *), metrics.size.width >= Self.sideBySideMinimumWidth {
+                // Keeps the list and the map on either side of the fold
+                ArrangementView {
+                    UnifiedView(selectedDetent: .constant(.large))
+                } secondary: {
+                    mapPane(showsSheet: false)
+                }
+                .arrangementViewStyle(.split)
+            } else {
+                mapPane(showsSheet: true)
+            }
+        }
+    }
+
+    func mapPane(showsSheet: Bool) -> some View {
         GeometryReader { metrics in
             MapReader { proxy in
                 Map(position: $position, scope: mapScope) {
@@ -109,7 +128,7 @@ struct KatsuView: View {
                                         trailing: 76.0))
                     .animation(.snappy, value: toaster.isToastShowing)
                 }
-                .sheet(isPresented: .constant(true)) {
+                .sheet(isPresented: .constant(showsSheet)) {
                     UnifiedView(selectedDetent: $selectedDetent)
                         .presentationDetents([.collapsed, .half, .large], selection: $selectedDetent)
                         .presentationBackgroundInteraction(.enabled)
@@ -118,7 +137,7 @@ struct KatsuView: View {
                 .overlay(alignment: .bottomTrailing) {
                     // Sits just above the sheet so it is within reach, and moves with it
                     ZStack {
-                        if selectedDetent != .large {
+                        if !showsSheet || selectedDetent != .large {
                             Button {
                                 withAnimation {
                                     position = .userLocation(fallback: .automatic)
@@ -126,7 +145,7 @@ struct KatsuView: View {
                             } label: {
                                 Image(systemName: "location.fill")
                                     .font(.system(size: 18.0, weight: .medium))
-                                    .foregroundStyle(.accent)
+                                    .foregroundStyle(Color.primary)
                                     .frame(width: 48.0, height: 48.0)
                             }
                             .glassEffect(.regular.interactive(), in: .circle)
@@ -139,7 +158,7 @@ struct KatsuView: View {
                     }
                     .animation(.smooth, value: selectedDetent)
                 }
-                .safeAreaPadding(.bottom, bottomInset)
+                .safeAreaPadding(.bottom, showsSheet ? bottomInset : 0.0)
                 // The keyboard belongs to the sheet or an alert, so the map stays where it is
                 .ignoresSafeArea(.keyboard)
                 .mapScope(mapScope)
