@@ -44,7 +44,7 @@ struct OpenBusStopIntent: OpenIntent {
     static let title: LocalizedStringResource = "Intents.OpenBusStop.Title"
     static let description = IntentDescription("Intents.OpenBusStop.Description")
 
-    @Parameter(title: "Intents.BusStop")
+    @Parameter(title: "Intents.BusStop", description: "Intents.BusStop.Description")
     var target: BusStopEntity
 
     @Dependency var navigationManager: NavigationManager

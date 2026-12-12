@@ -14,10 +14,10 @@ struct GetBusArrivalsIntent: AppIntent {
     static let title: LocalizedStringResource = "Intents.GetArrivals.Title"
     static let description = IntentDescription("Intents.GetArrivals.Description")
 
-    @Parameter(title: "Intents.BusStop")
+    @Parameter(title: "Intents.BusStop", description: "Intents.BusStop.Description")
     var busStop: BusStopEntity
 
-    @Parameter(title: "Intents.Service")
+    @Parameter(title: "Intents.Service", description: "Intents.Service.Description")
     var serviceNo: String?
 
     static var parameterSummary: some ParameterSummary {
@@ -50,7 +50,7 @@ struct GetLocationArrivalsIntent: AppIntent {
     static let title: LocalizedStringResource = "Intents.GetLocationArrivals.Title"
     static let description = IntentDescription("Intents.GetLocationArrivals.Description")
 
-    @Parameter(title: "Widget.Location")
+    @Parameter(title: "Widget.Location", description: "Intents.Location.Description")
     var location: LocationEntity
 
     static var parameterSummary: some ParameterSummary {
