@@ -13,8 +13,7 @@ struct ListBusServiceRow: View {
 
     var body: some View {
         HStack(alignment: .center, spacing: 8.0) {
-            BusNumberPlateView(carouselDisplayMode: .constant(.full),
-                               serviceNo: bus.serviceNo)
+            BusNumberPlateView(serviceNo: bus.serviceNo)
             Divider()
             VStack(alignment: .leading, spacing: 2.0) {
                 HStack(alignment: .center, spacing: 4.0) {
