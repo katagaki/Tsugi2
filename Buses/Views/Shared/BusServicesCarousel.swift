@@ -47,7 +47,8 @@ struct BusServicesCarousel: View {
                                 VStack(alignment: .center, spacing: 2.0) {
                                     BusNumberPlateView(
                                         carouselDisplayMode: $carouselDisplayMode,
-                                        serviceNo: bus.serviceNo
+                                        serviceNo: bus.serviceNo,
+                                        hasOutline: true
                                     )
                                     Group {
                                         switch carouselDisplayMode {
