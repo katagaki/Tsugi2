@@ -10,15 +10,33 @@ import SwiftUI
 struct MoreMenu: View {
 
     @Environment(NavigationManager.self) var navigationManager
-
-    @AppStorage(SettingsKey.carouselDisplayMode) var carouselDisplayMode: CarouselDisplayMode = .full
+    @Environment(DataManager.self) var dataManager
+    @Environment(Toaster.self) var toaster
 
     var body: some View {
         Menu {
-            Section("More.Customization") {
-                carouselDisplayModeToggle(.full, label: "More.Customization.CarouselSize.Full")
-                carouselDisplayModeToggle(.small, label: "More.Customization.CarouselSize.Small")
-                carouselDisplayModeToggle(.minimal, label: "More.Customization.CarouselSize.Minimal")
+            Section {
+                Toggle("MRT.Map.ShowOnMap", isOn: Bindable(dataManager).showsMRTOnMap)
+                Button {
+                    Task {
+                        do {
+                            try await dataManager.reloadMRTData(forceServer: true)
+                            toaster.showToast(
+                                localized("MRT.Refresh.Success"),
+                                type: .checkmark,
+                                hidesAutomatically: true
+                            )
+                        } catch {
+                            toaster.showToast(
+                                localized("MRT.Refresh.Failed"),
+                                type: .exclamation,
+                                hidesAutomatically: true
+                            )
+                        }
+                    }
+                } label: {
+                    Label("MRT.RefreshData", systemImage: "arrow.clockwise")
+                }
             }
             Section {
                 Link(destination: URL(string: "https://github.com/katagaki/Tsugi2")!) {
@@ -32,20 +50,12 @@ struct MoreMenu: View {
             }
         } label: {
             Image(systemName: "gearshape")
+                .font(.system(size: 18.0, weight: .medium))
+                .foregroundStyle(Color.primary)
+                .frame(width: 48.0, height: 48.0)
         }
+        .glassEffect(.regular.interactive(), in: .circle)
         .menuOrder(.fixed)
-    }
-
-    // An inline Picker drops the section's title in a menu, so each mode is a toggle instead
-    func carouselDisplayModeToggle(_ mode: CarouselDisplayMode, label: LocalizedStringKey) -> some View {
-        Toggle(label, isOn: Binding(
-            get: { carouselDisplayMode == mode },
-            set: { isOn in
-                if isOn {
-                    carouselDisplayMode = mode
-                }
-            }
-        ))
     }
 
 }

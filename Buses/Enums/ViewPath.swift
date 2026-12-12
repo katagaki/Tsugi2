@@ -15,7 +15,8 @@ enum ViewPath: Hashable {
                     atLocation: String,
                     forBusStopCode: String)
     case busStop(BusStop)
-    case mrtMap
+    case mrtStation(MRTStation)
     case fareCalculator
+    case fareCalculatorFrom(String)
     case moreLicenses
 }
