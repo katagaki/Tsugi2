@@ -1,15 +1,6 @@
 {
-  "originHash" : "8800c1796a7462ff734b155451a155c8f64189b60bce4b65e880e58cc3762e70",
+  "originHash" : "3a4987cc92fb037493f5f1aaed976ae0f84cc6c2d716a28e19d57f6508d2e801",
   "pins" : [
-    {
-      "identity" : "komponents",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/katagaki/Komponents",
-      "state" : {
-        "branch" : "main",
-        "revision" : "ac1ef7aefb1c4b5a0af65251cb8f14dd42bd1eb6"
-      }
-    },
     {
       "identity" : "polyline",
       "kind" : "remoteSourceControl",

@@ -10,7 +10,6 @@
 		E482AC9129AC53B2008DAD30 /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E482AC9029AC53B2008DAD30 /* WidgetKit.framework */; };
 		E482AC9329AC53B2008DAD30 /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E482AC9229AC53B2008DAD30 /* SwiftUI.framework */; };
 		E482ACA329AC53B3008DAD30 /* AssistantExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = E482AC8F29AC53B2008DAD30 /* AssistantExtension.appex */; platformFilter = ios; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
-		E4855F252C971B3C00F0C02E /* Komponents in Frameworks */ = {isa = PBXBuildFile; productRef = E4855F242C971B3C00F0C02E /* Komponents */; };
 		E4958A1029F3F2B500C5BE28 /* Polyline in Frameworks */ = {isa = PBXBuildFile; productRef = E4958A0F29F3F2B500C5BE28 /* Polyline */; };
 		E4C602592A2ADFF20076C7B9 /* VariableBlurView in Frameworks */ = {isa = PBXBuildFile; productRef = E4C602582A2ADFF20076C7B9 /* VariableBlurView */; };
 		E4FFCAC22801604300DCA0EC /* MapKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E4FFCAC12801604300DCA0EC /* MapKit.framework */; };
@@ -111,7 +110,6 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				E4855F252C971B3C00F0C02E /* Komponents in Frameworks */,
 				E4C602592A2ADFF20076C7B9 /* VariableBlurView in Frameworks */,
 				E4958A1029F3F2B500C5BE28 /* Polyline in Frameworks */,
 				E4FFCAC22801604300DCA0EC /* MapKit.framework in Frameworks */,
@@ -187,7 +185,6 @@
 			packageProductDependencies = (
 				E4958A0F29F3F2B500C5BE28 /* Polyline */,
 				E4C602582A2ADFF20076C7B9 /* VariableBlurView */,
-				E4855F242C971B3C00F0C02E /* Komponents */,
 			);
 			productName = Buses;
 			productReference = E4406AA827EF182300819CDC /* Buses.app */;
@@ -250,7 +247,6 @@
 			packageReferences = (
 				E4958A0E29F3F2B500C5BE28 /* XCRemoteSwiftPackageReference "Polyline" */,
 				E4C602572A2ADFF20076C7B9 /* XCRemoteSwiftPackageReference "VariableBlurView" */,
-				E4855F232C971B3C00F0C02E /* XCRemoteSwiftPackageReference "Komponents" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = E4406A7327EF13E300819CDC /* Products */;
@@ -614,14 +610,6 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
-		E4855F232C971B3C00F0C02E /* XCRemoteSwiftPackageReference "Komponents" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/katagaki/Komponents";
-			requirement = {
-				branch = main;
-				kind = branch;
-			};
-		};
 		E4958A0E29F3F2B500C5BE28 /* XCRemoteSwiftPackageReference "Polyline" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/raphaelmor/Polyline.git";
@@ -641,11 +629,6 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		E4855F242C971B3C00F0C02E /* Komponents */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = E4855F232C971B3C00F0C02E /* XCRemoteSwiftPackageReference "Komponents" */;
-			productName = Komponents;
-		};
 		E4958A0F29F3F2B500C5BE28 /* Polyline */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = E4958A0E29F3F2B500C5BE28 /* XCRemoteSwiftPackageReference "Polyline" */;
