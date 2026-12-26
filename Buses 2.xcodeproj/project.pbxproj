@@ -200,7 +200,6 @@
 				E482AC8B29AC53B2008DAD30 /* Sources */,
 				E482AC8C29AC53B2008DAD30 /* Frameworks */,
 				E482AC8D29AC53B2008DAD30 /* Resources */,
-				E493F5C22F622653002C936C /* ShellScript */,
 			);
 			buildRules = (
 			);
@@ -280,27 +279,6 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
-
-/* Begin PBXShellScriptBuildPhase section */
-		E493F5C22F622653002C936C /* ShellScript */ = {
-			isa = PBXShellScriptBuildPhase;
-			alwaysOutOfDate = 1;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-			);
-			inputPaths = (
-			);
-			outputFileListPaths = (
-			);
-			outputPaths = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "export PATH=\"$PATH:/opt/homebrew/bin\"\nif which periphery > /dev/null; then\n  periphery scan --format xcode --skip-build\nelse\n  echo \"warning: Periphery not installed, download from https://github.com/peripheryapp/periphery\"\nfi\n";
-		};
-/* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		E4406AA427EF182300819CDC /* Sources */ = {
@@ -546,7 +524,6 @@
 				CODE_SIGN_ENTITLEMENTS = Assistant/Assistant.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Assistant/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Assistant;
@@ -580,7 +557,6 @@
 				CODE_SIGN_ENTITLEMENTS = Assistant/Assistant.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Assistant/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Assistant;
