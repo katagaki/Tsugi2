@@ -62,12 +62,16 @@ struct BusServiceView: View {
         .listStyle(.insetGrouped)
         .task {
             await reloadArrivalTimes()
+            } catch {
+                log(error.localizedDescription)
+            }
+            do {
             isLiveActivityActive = ArrivalActivityController.activity(serviceNo: busService.serviceNo,
                                                                       busStopCode: busStopCode) != nil
             do {
                 try await dataManager.reloadBusRoutes()
+            reloadBusRoutes()
                 try await dataManager.reloadBusRoutePolylines()
-                reloadBusRoutes()
             } catch {
                 log(error.localizedDescription)
             }
@@ -162,12 +166,8 @@ struct BusServiceView: View {
 
     func reloadBusRoutes() {
         let direction = routeDirection()
-        let busRoutePoints = dataManager.busRoute(for: busService.serviceNo, direction: direction)
-        for busRoutePoint in busRoutePoints {
-            if let busStop = dataManager.busStop(code: busRoutePoint.stopCode) {
-                busStopsForMapDisplay.append(busStop)
-            }
-        }
+        busStopsForMapDisplay = dataManager.busRoute(for: busService.serviceNo, direction: direction)
+            .compactMap { dataManager.busStop(code: $0.stopCode) }
         encodedPolyline = dataManager.busRoutePolyline(for: busService.serviceNo, direction: direction)
     }
 
