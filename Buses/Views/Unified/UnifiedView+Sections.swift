@@ -37,6 +37,9 @@ extension UnifiedView {
         .refreshable {
             log("Reloading data per the request of the user.")
             favorites.reloadData()
+            if dataManager.busStops.isEmpty {
+                await reloadBusStopList()
+            }
             reloadNearbyBusStops()
         }
         .searchable(text: $searchTerm)

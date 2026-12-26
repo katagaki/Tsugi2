@@ -35,7 +35,6 @@ extension UnifiedView {
             Task {
                 log("Retrying fetch of bus stop data.")
                 await reloadBusStopList()
-                toaster.hideToast()
             }
         } else {
             log("Network connection disappeared!")
