@@ -13,12 +13,12 @@ extension UnifiedView {
 
     // MARK: - Data Loading
 
-    func reloadBusStopList(forceServer: Bool = false) async {
+    func reloadBusStopList() async {
         toaster.showToast(localized("Directory.BusStopsLoading"),
                           type: .spinner,
                           hidesAutomatically: false)
         do {
-            try await dataManager.reloadBusStopList(forceServer: forceServer)
+            try await dataManager.reloadBusStopList()
             toaster.hideToast()
         } catch {
             log(error.localizedDescription)

@@ -122,14 +122,7 @@ struct UnifiedView: View {
             if dataManager.busStops.count > 0 {
                 log("Bus stop list changed.")
                 locationManager.completion = self.reloadNearbyBusStops
-                locationManager.updateLocation(usingOnlySignificantChanges: false)
-            }
-        }
-        .onChange(of: dataManager.shouldReloadBusStopList) { _, newValue in
-            if newValue {
-                Task {
-                    await reloadBusStopList(forceServer: true)
-                }
+                locationManager.updateLocation()
             }
         }
         .onChange(of: networkMonitor.isConnected) { _, isConnected in

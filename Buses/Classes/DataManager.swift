@@ -12,10 +12,7 @@ import SwiftUI
 @Observable
 class DataManager {
 
-    @ObservationIgnored let defaults = UserDefaults.standard
-
-    var busStopList: BusStopList = BusStopList()
-    var shouldReloadBusStopList: Bool = false
+    var busStops: [BusStop] = []
 
     var busRouteList: BusRouteList = BusRouteList()
     var isBusRouteListLoaded: Bool = false
@@ -31,22 +28,6 @@ class DataManager {
     var selectedMRTStation: MRTStation?
     var mrtFocusStation: MRTStation?
     @ObservationIgnored lazy var mrtDistanceData: MRTDistanceData = MRTDataService.loadBundledDistances()
-
-    var updatedDate: String = ""
-    var updatedTime: String = ""
-
-    var busStops: [BusStop] {
-        get {
-            return busStopList.busStops
-        }
-        set(newValue) {
-            busStopList.busStops = newValue
-        }
-    }
-
-    var busRoutePoints: [BusRoutePoint] {
-        return busRouteList.busRoutePoints
-    }
 
     func busStop(code: String) -> BusStop? {
         return busStops.first { busStop in
@@ -80,53 +61,22 @@ class DataManager {
 
     /// Loads bus stops from the cache, going to the server when the cache is missing or stale.
     /// A stale cache is still used when the server cannot be reached.
-    func reloadBusStopList(forceServer: Bool = false) async throws {
+    func reloadBusStopList() async throws {
         let cached = TransitCache.load([BusStop].self, from: .busStops)
         // Bus stops cached without full names came from when restoring them was a setting
-        if !forceServer, let cached, !cached.isStale, cached.value.first?.originalDescription != nil {
-            busStopList.busStops = cached.value
-            setLastUpdatedTime(cached.updatedAt)
+        if let cached, !cached.isStale, cached.value.first?.originalDescription != nil {
+            busStops = cached.value
             log("Loaded \(cached.value.count) bus stop(s) from cache.")
         } else {
             do {
-                try await reloadBusStopListFromServer()
+                busStops = try await BusStopDirectory.fetch()
+                log("Reloaded \(busStops.count) bus stop(s) from server.")
             } catch {
                 guard let cached else { throw error }
-                busStopList.busStops = cached.value
-                setLastUpdatedTime(cached.updatedAt)
+                busStops = cached.value
                 log("Could not refresh bus stops, using cache from \(cached.updatedAt).", level: .error)
             }
         }
-        shouldReloadBusStopList = false
-    }
-
-    private func reloadBusStopListFromServer() async throws {
-        var busStops = try await transit.busStops()
-        // LTA abbreviates names, so full names are restored for display and the original kept for searching
-        busStops = await withTaskGroup(of: BusStop.self, returning: [BusStop].self, body: { group in
-            for busStop in busStops {
-                group.addTask {
-                    busStop.originalDescription = busStop.description
-                    busStop.description = properName(for: busStop.name())
-                    busStop.roadName = properName(for: busStop.roadName ??
-                                                  localized("Shared.BusStop.Description.None"))
-                    return busStop
-                }
-            }
-            var busStops: [BusStop] = []
-            for await result in group {
-                busStops.append(result)
-            }
-            return busStops
-        })
-        log("ProperText was applied.")
-        busStops.sort(by: { lhs, rhs in
-            lhs.description?.lowercased() ?? "" < rhs.description?.lowercased() ?? ""
-        })
-        busStopList.busStops = busStops
-        TransitCache.store(busStops, as: .busStops)
-        setLastUpdatedTime()
-        log("Reloaded \(busStops.count) bus stop(s) from server.")
     }
 
     func reloadBusRoutes() async throws {
@@ -163,15 +113,6 @@ class DataManager {
             }
         }
         isBusRoutePolylinesLoaded = true
-    }
-
-    func setLastUpdatedTime(_ date: Date = Date.now) {
-        let dateFormatter = DateFormatter()
-        let timeFormatter = DateFormatter()
-        dateFormatter.dateStyle = .medium
-        timeFormatter.timeStyle = .medium
-        updatedDate = dateFormatter.string(from: date)
-        updatedTime = timeFormatter.string(from: date)
     }
 
 }

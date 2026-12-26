@@ -7,23 +7,9 @@
 
 import Foundation
 
-var ptTerms: [String: String] = [:]
-var ptCapitalization: [String: String] = [:]
-var ptReplace: [String: String] = [:]
-
-func initializeProperTextFramework() {
-    if let storedTerms = Bundle.main.plist(named: "PTTerms") {
-        ptTerms = storedTerms
-    }
-    if let storedCapitalization = Bundle.main.plist(named: "PTCapitalization") {
-        ptCapitalization = storedCapitalization
-    }
-    if let storedReplacements = Bundle.main.plist(named: "PTReplace") {
-        ptReplace = storedReplacements
-    }
-    log("Loaded ProperText framework with \(ptTerms.count) abbreviation definitions, " +
-        "\(ptCapitalization.count) capitalization definitions, and \(ptReplace.count) replacement definitions.")
-}
+let ptTerms: [String: String] = Bundle.main.plist(named: "PTTerms") ?? [:]
+let ptCapitalization: [String: String] = Bundle.main.plist(named: "PTCapitalization") ?? [:]
+let ptReplace: [String: String] = Bundle.main.plist(named: "PTReplace") ?? [:]
 
 func properName(for originalString: String) -> String {
     var ptString: String = originalString.uppercased()

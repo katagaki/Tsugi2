@@ -44,10 +44,6 @@ struct TsugiApp: App {
     var body: some Scene {
         WindowGroup {
             KatsuView()
-                .onAppear {
-                    initializeProperTextFramework()
-                }
-                .environment(tabManager)
                 .environment(navigationManager)
                 .environment(networkMonitor)
                 .environment(dataManager)

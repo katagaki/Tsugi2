@@ -87,10 +87,31 @@ enum BusStopDirectory {
             return cached.value
         }
         do {
-            return try await transit.busStops()
+            return try await fetch()
         } catch {
             throw IntentError.busStopsUnavailable
         }
+    }
+
+    /// Fetches bus stops from the server and caches them.
+    /// LTA abbreviates names, so full names are restored for display and the original kept for searching.
+    static func fetch() async throws -> [BusStop] {
+        let fetchedBusStops = try await transit.busStops()
+        var busStops = await withTaskGroup(of: BusStop.self, returning: [BusStop].self) { group in
+            for busStop in fetchedBusStops {
+                group.addTask {
+                    busStop.originalDescription = busStop.description
+                    busStop.description = properName(for: busStop.name())
+                    busStop.roadName = properName(for: busStop.roadName ??
+                                                  localized("Shared.BusStop.Description.None"))
+                    return busStop
+                }
+            }
+            return await group.reduce(into: []) { $0.append($1) }
+        }
+        busStops.sort { $0.description?.lowercased() ?? "" < $1.description?.lowercased() ?? "" }
+        TransitCache.store(busStops, as: .busStops)
+        return busStops
     }
 
     static func nearest(to location: CLLocation, within radius: CLLocationDistance,
