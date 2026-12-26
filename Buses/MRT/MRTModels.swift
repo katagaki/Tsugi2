@@ -122,8 +122,8 @@ enum MRTLineStyle {
         case "JR", "JS", "JW", "JE": return "Jurong Region Line"
         case "CR", "CP": return "Cross Island Line"
         case "BP": return "Bukit Panjang LRT"
-        case "SE", "SW", "STC": return "Sengkang LRT"
-        case "PE", "PW", "PTC": return "Punggol LRT"
+        case "SK": return "Sengkang LRT"
+        case "PG": return "Punggol LRT"
         default: return prefix
         }
     }

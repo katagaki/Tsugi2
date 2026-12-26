@@ -3,7 +3,6 @@ import Foundation
 
 struct MRTRouteLeg: Identifiable, Hashable {
     let id: String
-    let linePrefix: String
     let lineName: String
     let stations: [MRTStation]
 
@@ -261,11 +260,30 @@ struct MRTFareEngine {
                     earlyBird: max(0, ebBase + delta)
                 )
             }
+        func prefixes(of station: MRTStation) -> [String] {
+            station.codes.map { normalizePrefix(MRTLineStyle.prefix(of: $0)) }
+        }
+
+        func sharedPrefixes(_ a: MRTStation, _ b: MRTStation) -> [String] {
+            let pB = prefixes(of: b)
+            let shared = prefixes(of: a).filter(pB.contains)
+            return shared.isEmpty ? Array(pB.prefix(1)) : shared
+        }
+
         }
 
         return MRTFareResult(
             origin: origin,
             destination: destination,
+        func finishLeg() {
+            let prefix = candidatePrefixes.first ?? ""
+            legs.append(MRTRouteLeg(
+                id: "\(legs.count)-\(prefix)",
+                lineName: MRTLineStyle.lineName(forPrefix: prefix),
+                stations: currentStations
+            ))
+        }
+
             path: path,
             legs: buildLegs(for: path),
             exactDistanceKm: totalKm,
@@ -273,17 +291,14 @@ struct MRTFareEngine {
             faresByCardType: faresByCardType,
             isExceptionPair: exceptionAdjustment != 0,
             usesEstimatedLink: usedEst[endIdx]
+            } else {
+                candidatePrefixes = continuingPrefixes
+                currentStations.append(path[i + 1])
         )
     }
 
     private func buildLegs(for path: [MRTStation]) -> [MRTRouteLeg] {
         guard path.count >= 2 else { return [] }
-
-        func sharedPrefixes(_ a: MRTStation, _ b: MRTStation) -> Set<String> {
-            let pA = Set(a.codes.map { normalizePrefix(MRTLineStyle.prefix(of: $0)) })
-            let pB = Set(b.codes.map { normalizePrefix(MRTLineStyle.prefix(of: $0)) })
-            return pA.intersection(pB)
-        }
 
         func normalizePrefix(_ prefix: String) -> String {
             switch prefix {
@@ -296,43 +311,22 @@ struct MRTFareEngine {
         }
 
         var legs: [MRTRouteLeg] = []
-        var currentPrefix = sharedPrefixes(path[0], path[1]).first
-            ?? normalizePrefix(MRTLineStyle.prefix(of: path[0].codes.first ?? ""))
+        // Neighbouring stations can share several lines, so keep every line that still fits the leg
+        var candidatePrefixes = sharedPrefixes(path[0], path[1])
         var currentStations: [MRTStation] = [path[0], path[1]]
 
         for i in 1..<(path.count - 1) {
             let stepPrefixes = sharedPrefixes(path[i], path[i + 1])
-            if stepPrefixes.contains(currentPrefix) {
-                currentStations.append(path[i + 1])
-            } else {
-                legs.append(MRTRouteLeg(
-                    id: "\(legs.count)-\(currentPrefix)",
-                    linePrefix: currentPrefix,
-                    lineName: displayName(forNormalizedPrefix: currentPrefix),
-                    stations: currentStations
-                ))
-                currentPrefix = stepPrefixes.first
-                    ?? normalizePrefix(MRTLineStyle.prefix(of: path[i + 1].codes.first ?? ""))
+            let continuingPrefixes = candidatePrefixes.filter(stepPrefixes.contains)
+            if continuingPrefixes.isEmpty {
+                finishLeg()
+                candidatePrefixes = stepPrefixes
                 currentStations = [path[i], path[i + 1]]
             }
         }
-
-        legs.append(MRTRouteLeg(
-            id: "\(legs.count)-\(currentPrefix)",
-            linePrefix: currentPrefix,
-            lineName: displayName(forNormalizedPrefix: currentPrefix),
-            stations: currentStations
-        ))
+        finishLeg()
 
         return legs
-    }
-
-    private func displayName(forNormalizedPrefix prefix: String) -> String {
-        switch prefix {
-        case "SK": return "Sengkang LRT"
-        case "PG": return "Punggol LRT"
-        default: return MRTLineStyle.lineName(forPrefix: prefix)
-        }
     }
 
     private static func pairKey(_ a: String, _ b: String) -> String {
