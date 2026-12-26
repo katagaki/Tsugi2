@@ -7,6 +7,7 @@ extension DataManager {
     }
 
     /// Loads MRT network and fare tables from cache, refreshing from live sources when missing, stale, or forced.
+    /// A forced refresh that fails still throws after falling back to the cache.
     func reloadMRTData(forceServer: Bool = false) async throws {
         if !forceServer && isMRTDataLoaded {
             return
@@ -38,14 +39,12 @@ extension DataManager {
             mrtUpdatedAt = Date.now
             log("Refreshed MRT network (\(network.stations.count) stations) and fare table from live sources.")
         } catch {
-            if let cachedNetwork, let cachedFares {
-                mrtNetwork = cachedNetwork.value
-                mrtFareTable = cachedFares.value
-                mrtUpdatedAt = min(cachedNetwork.updatedAt, cachedFares.updatedAt)
-                log("Could not refresh MRT data, using cached copy: \(error.localizedDescription)", level: .error)
-            } else {
-                throw error
-            }
+            guard let cachedNetwork, let cachedFares else { throw error }
+            mrtNetwork = cachedNetwork.value
+            mrtFareTable = cachedFares.value
+            mrtUpdatedAt = min(cachedNetwork.updatedAt, cachedFares.updatedAt)
+            log("Could not refresh MRT data, using cached copy: \(error.localizedDescription)", level: .error)
+            if forceServer { throw error }
         }
     }
 }
