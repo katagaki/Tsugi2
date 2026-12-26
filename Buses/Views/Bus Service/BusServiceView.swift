@@ -130,7 +130,7 @@ struct BusServiceView: View {
                                         await addToFavorites(location)
                                     }
                                 }
-                                .disabled(favorites.find(busService.serviceNo, in: location))
+                                .disabled(favorites.find(busService.serviceNo, at: busStopCode, in: location))
                             }
                         }
                     } label: {

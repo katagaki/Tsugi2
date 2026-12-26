@@ -186,9 +186,10 @@ class FavoritesManager {
         save()
     }
 
-        return isSaved
-    func find(_ serviceNo: String, in favoriteLocation: FavoriteLocation) -> Bool {
-        return (favoriteLocation.busServices ?? []).contains { $0.serviceNo == serviceNo }
+    func find(_ serviceNo: String, at stopCode: String, in favoriteLocation: FavoriteLocation) -> Bool {
+        return (favoriteLocation.busServices ?? []).contains {
+            $0.serviceNo == serviceNo && $0.busStopCode == stopCode
+        }
     }
 
     @discardableResult
