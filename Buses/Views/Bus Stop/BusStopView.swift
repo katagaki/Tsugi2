@@ -18,6 +18,7 @@ struct BusStopView: View {
     @State var busStop: BusStop
     @State var busArrivals: [BusService] = []
     @State var isInitialDataLoading: Bool = true
+    @State var hasLoadingFailed: Bool = false
     @State var lookAroundScene: MKLookAroundScene?
 
     let timer = Timer.publish(every: 10.0, tolerance: 5.0, on: .main, in: .common).autoconnect()
@@ -65,7 +66,10 @@ struct BusStopView: View {
             }
         }
         .overlay {
-            if isInitialDataLoading {
+            if isInitialDataLoading && hasLoadingFailed {
+                ListHintOverlay(image: "exclamationmark.triangle.fill",
+                                text: "Intents.Error.ArrivalsUnavailable")
+            } else if isInitialDataLoading {
                 HStack(alignment: .center, spacing: 16.0) {
                     Spacer()
                     ProgressView()
@@ -136,12 +140,16 @@ struct BusStopView: View {
 
     func reloadBusArrivals() {
         Task {
-            let busStopsFetched = try await transit.busArrivals(for: busStop.code)
-            busArrivals = busStopsFetched.arrivals ?? []
-            busArrivals.sort(by: { lhs, rhs in
-                lhs.serviceNo.toInt() ?? 9999 < rhs.serviceNo.toInt() ?? 9999
-            })
-            isInitialDataLoading = false
+            do {
+                let busStopsFetched = try await transit.busArrivals(for: busStop.code)
+                busArrivals = (busStopsFetched.arrivals ?? []).sorted(by: { lhs, rhs in
+                    lhs.serviceNo.toInt() ?? 9999 < rhs.serviceNo.toInt() ?? 9999
+                })
+                isInitialDataLoading = false
+            } catch {
+                log(error.localizedDescription, level: .error)
+                hasLoadingFailed = true
+            }
         }
     }
 
