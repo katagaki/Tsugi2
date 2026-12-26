@@ -119,14 +119,7 @@ struct BusStopView: View {
                 }
             }
             ToolbarItem(placement: .topBarTrailing) {
-                if let originalDescription = busStop.originalDescription {
-                    let urlEncodedDescription = originalDescription
-                        .addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed)!
-                    Link(destination:
-                            URL(string: "maps://?q=\(urlEncodedDescription)%20Stop")!) {
-                        Image(systemName: "map")
-                    }
-                } else if let description = busStop.description {
+                if let description = busStop.originalDescription ?? busStop.description {
                     let urlEncodedDescription = description
                         .addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed)!
                     Link(destination:

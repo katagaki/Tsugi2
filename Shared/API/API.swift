@@ -7,20 +7,13 @@
 
 import Foundation
 
-protocol TransitAPI: Sendable {
-    func busStops() async throws -> [BusStop]
-    func busArrivals(for stopCode: String) async throws -> BusStop
-    func busRoutes() async throws -> BusRouteList
-    func busRoutePolylines() async throws -> [BusRoutePolyline]
-}
-
 enum TransitAPIError: Error {
     case badResponse(statusCode: Int)
     case undecodable
 }
 
 /// The data source used throughout the app and extension.
-var transit: TransitAPI {
+var transit: LTADataMallAPI {
     LTADataMallAPI()
 }
 
@@ -33,7 +26,7 @@ nonisolated(unsafe) var apiKeys: [String: String] = {
     return UserDefaults.shared.dictionary(forKey: "APIKeys") as? [String: String] ?? [:]
 }()
 
-struct LTADataMallAPI: TransitAPI {
+struct LTADataMallAPI {
 
     let endpoint = "https://datamall2.mytransport.sg/ltaodataservice"
     let pageSize = 500
@@ -69,7 +62,6 @@ struct LTADataMallAPI: TransitAPI {
             for try await page in group {
                 busRouteList.busRoutePoints.append(contentsOf: page.busRoutePoints)
             }
-            busRouteList.metadata = "processed.by.tsugi"
             return busRouteList
         }
     }

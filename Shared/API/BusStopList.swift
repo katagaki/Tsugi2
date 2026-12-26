@@ -7,29 +7,13 @@
 
 import Foundation
 
-class BusStopList: Codable, Hashable, ObservableObject, Identifiable {
+class BusStopList: Codable {
 
     // BusStops API
-    var metadata: String
-    var busStops: [BusStop]
-
-    init() {
-        metadata = "created.from.init"
-        busStops = []
-    }
+    var busStops: [BusStop] = []
 
     enum CodingKeys: String, CodingKey {
-        case metadata = "odata.metadata"
         case busStops = "value"
-    }
-
-    static func == (lhs: BusStopList, rhs: BusStopList) -> Bool {
-        // Lists are reference types that are mutated in place, so compare by identity
-        return lhs === rhs
-    }
-
-    func hash(into hasher: inout Hasher) {
-        hasher.combine(ObjectIdentifier(self))
     }
 
 }

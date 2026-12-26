@@ -9,23 +9,17 @@ import Foundation
 
 struct BusArrivalInfo: Codable, Hashable {
 
-    var firstBusStopCode: String?
-    var lastBusStopCode: String?
     var estimatedArrivalTime: String?
     var latitude: String?
     var longitude: String?
-    var visitNumber: String?
     var load: BusLoad?
     var feature: BusFeature?
     var type: BusType?
 
     enum CodingKeys: String, CodingKey {
-        case firstBusStopCode = "OriginCode"
-        case lastBusStopCode = "DestinationCode"
         case estimatedArrivalTime = "EstimatedArrival"
         case latitude = "Latitude"
         case longitude = "Longitude"
-        case visitNumber = "VisitNumber"
         case load = "Load"
         case feature = "Feature"
         case type = "Type"
@@ -41,14 +35,6 @@ struct BusArrivalInfo: Codable, Hashable {
 
     func longitudeAsDouble() -> Double? {
         return Double(longitude ?? "0.0")
-    }
-
-    func visitNumberAsEnum() -> BusRouteDirection {
-        if (visitNumber?.toInt() ?? 0) % 2 == 0 {
-            return .backward
-        } else {
-            return .forward
-        }
     }
 
 }

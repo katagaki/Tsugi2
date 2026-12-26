@@ -13,13 +13,11 @@ import UserNotifications
 @main
 struct TsugiApp: App {
 
-    @State var tabManager = TabManager()
     @State var navigationManager: NavigationManager
     @State var networkMonitor = NetworkMonitor()
     @State var dataManager = DataManager()
     @State var favorites = ScreenshotScene.current.map { FavoritesManager(container: $0.favoritesContainer()) }
         ?? FavoritesManager()
-    @State var regionManager = RegionManager()
     @State var coordinateManager = CoordinateManager()
     @State var locationManager = LocationManager()
     @State var toaster = Toaster()
@@ -29,7 +27,6 @@ struct TsugiApp: App {
     @Environment(\.scenePhase) var scenePhase
 
     init() {
-        Settings.registerDefaults()
         Settings.performLaunchMaintenance()
         let navigationManager = NavigationManager()
         _navigationManager = State(initialValue: navigationManager)
@@ -48,7 +45,6 @@ struct TsugiApp: App {
                 .environment(networkMonitor)
                 .environment(dataManager)
                 .environment(favorites)
-                .environment(regionManager)
                 .environment(coordinateManager)
                 .environment(locationManager)
                 .environment(toaster)

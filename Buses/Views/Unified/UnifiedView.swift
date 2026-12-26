@@ -5,11 +5,7 @@
 //  Created by 堅書 on 2022/06/12.
 //
 
-#if canImport(CoreLocationUI)
-import CoreLocationUI
-#endif
 import CoreLocation
-import MapKit
 import SwiftUI
 
 struct UnifiedView: View {
@@ -21,7 +17,6 @@ struct UnifiedView: View {
     @Environment(DataManager.self) var dataManager
     @Environment(FavoritesManager.self) var favorites
     @Environment(LocationManager.self) var locationManager
-    @Environment(RegionManager.self) var regionManager
     @Environment(CoordinateManager.self) var coordinateManager
     @Environment(Toaster.self) var toaster
 

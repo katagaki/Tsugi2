@@ -29,15 +29,9 @@ struct MoreLicensesView: View {
 }
 
 private struct Dependency: Identifiable {
-    let id: String
+    var id: String { name }
     let name: String
     let licenseText: String
-
-    init(name: String, licenseText: String) {
-        self.id = name
-        self.name = name
-        self.licenseText = licenseText
-    }
 
     static let all: [Dependency] = [
         Dependency(

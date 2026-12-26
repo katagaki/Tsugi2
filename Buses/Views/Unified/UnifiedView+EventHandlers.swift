@@ -17,7 +17,7 @@ extension UnifiedView {
         case .authorizedWhenInUse:
             log("Location Services authorization changed to When In Use.")
             locationManager.shared.desiredAccuracy = kCLLocationAccuracyNearestTenMeters
-            locationManager.updateLocation(usingOnlySignificantChanges: false)
+            locationManager.updateLocation()
         case .notDetermined:
             log("Location Services authorization not determined yet.")
             locationManager.requestWhenInUseAuthorization()
@@ -81,7 +81,7 @@ extension UnifiedView {
         case .active:
             log("Scene became active.")
             if locationManager.shouldUpdateLocationAsSoonAsPossible {
-                locationManager.updateLocation(usingOnlySignificantChanges: false)
+                locationManager.updateLocation()
                 locationManager.shouldUpdateLocationAsSoonAsPossible = false
             }
         case .background:

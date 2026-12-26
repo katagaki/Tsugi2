@@ -22,10 +22,6 @@ class CoordinateManager {
         self.coordinates.append(Coordinate(busStop: busStop))
     }
 
-    func addCoordinate(from newCoordinate: Coordinate) {
-        self.coordinates.append(newCoordinate)
-    }
-
     func replaceWithCoordinates(from busStops: [BusStop]) {
         var newCoordinates: [Coordinate] = []
         for busStop in busStops {

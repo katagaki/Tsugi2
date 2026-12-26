@@ -32,16 +32,9 @@ class LocationManager: NSObject, CLLocationManagerDelegate {
         shared.delegate = self
     }
 
-    func updateLocation(usingOnlySignificantChanges: Bool = true) {
-        if usingOnlySignificantChanges {
-#if !os(visionOS)
-            log("Start monitoring for significant location changes.")
-            shared.startMonitoringSignificantLocationChanges()
-#endif
-        } else {
-            log("Start updating location.")
-            shared.startUpdatingLocation()
-        }
+    func updateLocation() {
+        log("Start updating location.")
+        shared.startUpdatingLocation()
     }
 
     func isInUsableState() -> Bool {

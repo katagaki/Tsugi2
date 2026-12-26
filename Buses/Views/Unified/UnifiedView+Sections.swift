@@ -100,8 +100,7 @@ extension UnifiedView {
                            busStopCode: busStopCode,
                            showsAddToLocationButton: true)
         case .busServiceNamed(let serviceNumber, let locationName, let busStopCode):
-            BusServiceView(busService: BusService(serviceNo: serviceNumber,
-                                                  operator: .unknown),
+            BusServiceView(busService: BusService(serviceNo: serviceNumber),
                            locationName: locationName,
                            busStopCode: busStopCode,
                            showsAddToLocationButton: false)
@@ -243,7 +242,7 @@ extension UnifiedView {
                 } actions: {
 #if !os(visionOS)
                     LocationButton {
-                        locationManager.updateLocation(usingOnlySignificantChanges: false)
+                        locationManager.updateLocation()
                     }
                     .symbolVariant(.fill)
                     .labelStyle(.titleAndIcon)

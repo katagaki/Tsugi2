@@ -9,7 +9,6 @@ import SwiftUI
 
 struct ListArrivalInfoRow: View {
 
-    var busService: BusService
     var arrivalInfo: BusArrivalInfo
 
     var setNotification: (BusArrivalInfo) -> Void

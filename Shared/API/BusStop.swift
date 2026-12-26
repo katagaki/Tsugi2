@@ -13,7 +13,6 @@ class BusStop: Codable, Hashable, ObservableObject, Identifiable {
     var code: String
 
     // BusArrivalv2 API
-    var metadata: String?
     var arrivals: [BusService]?
 
     // BusStops API
@@ -25,10 +24,6 @@ class BusStop: Codable, Hashable, ObservableObject, Identifiable {
     // Geocoding with MapKit
     var originalDescription: String?
 
-    init() {
-        code = "00000"
-    }
-
     init(code: String, description: String?) {
         self.code = code
         self.description = description
@@ -36,7 +31,6 @@ class BusStop: Codable, Hashable, ObservableObject, Identifiable {
 
     enum CodingKeys: String, CodingKey {
         case code = "BusStopCode"
-        case metadata = "odata.metadata"
         case arrivals = "Services"
         case roadName = "RoadName"
         case description = "Description"

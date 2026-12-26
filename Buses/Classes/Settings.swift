@@ -9,8 +9,6 @@ import Foundation
 
 enum Settings {
 
-    static func registerDefaults() {}
-
     /// Clears data that may not match the installed version of the app.
     static func performLaunchMaintenance() {
         let defaults = UserDefaults.standard

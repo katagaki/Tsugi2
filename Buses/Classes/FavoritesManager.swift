@@ -114,28 +114,6 @@ class FavoritesManager {
         save()
     }
 
-    func moveUp(_ favoriteLocation: FavoriteLocation) async {
-        let originalIndex = favoriteLocation.viewIndex
-        if originalIndex > 0 {
-            let locationToSwapWith = favoriteLocations[originalIndex - 1]
-            favoriteLocation.viewIndex = originalIndex - 1
-            locationToSwapWith.viewIndex = originalIndex
-        }
-        log("Favorite location moved up.")
-        save()
-    }
-
-    func moveDown(_ favoriteLocation: FavoriteLocation) async {
-        let originalIndex = favoriteLocation.viewIndex
-        if originalIndex < favoriteLocations.count - 1 {
-            let locationToSwapWith = favoriteLocations[originalIndex + 1]
-            favoriteLocation.viewIndex = originalIndex + 1
-            locationToSwapWith.viewIndex = originalIndex
-        }
-        log("Favorite location moved down.")
-        save()
-    }
-
     private func moveAllDown() {
         for favoriteLocation in favoriteLocations {
             favoriteLocation.viewIndex += 1
@@ -208,6 +186,7 @@ class FavoritesManager {
         if reloading {
             reloadData()
         }
+        return isSaved
     }
 
 }

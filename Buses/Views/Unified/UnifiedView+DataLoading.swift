@@ -6,7 +6,6 @@
 //
 
 import CoreLocation
-import MapKit
 import SwiftUI
 
 extension UnifiedView {
@@ -45,8 +44,6 @@ extension UnifiedView {
             nearbyBusStops.removeAll()
             nearbyBusStops.append(contentsOf: busStopListSortedByDistance)
             log("Reloaded nearby bus stop data.")
-            regionManager.updateRegion(newRegion: locationManager.region)
-            log("Updated Map region.")
             // The map belongs to whichever view is open, so it only shows nearby bus stops on the main list
             if navigationManager.mainPath.isEmpty {
                 showNearbyBusStopsOnMap()

@@ -19,7 +19,6 @@ struct BusServiceView: View {
 
     @State var isLiveActivityActive: Bool = false
 
-    @State var isInitialDataLoading: Bool = true
     @State var busService: BusService
     @State var busStopsForMapDisplay: [BusStop] = []
     @State var encodedPolyline: String = ""
@@ -34,18 +33,15 @@ struct BusServiceView: View {
         List {
             Section {
                 if let nextBus = busService.nextBus {
-                    ListArrivalInfoRow(busService: busService,
-                                       arrivalInfo: nextBus,
+                    ListArrivalInfoRow(arrivalInfo: nextBus,
                                        setNotification: self.setNotification)
                 }
                 if let nextBus = busService.nextBus2, nextBus.estimatedArrivalTimeAsDate() != nil {
-                    ListArrivalInfoRow(busService: busService,
-                                       arrivalInfo: nextBus,
+                    ListArrivalInfoRow(arrivalInfo: nextBus,
                                        setNotification: self.setNotification)
                 }
                 if let nextBus = busService.nextBus3, nextBus.estimatedArrivalTimeAsDate() != nil {
-                    ListArrivalInfoRow(busService: busService,
-                                       arrivalInfo: nextBus,
+                    ListArrivalInfoRow(arrivalInfo: nextBus,
                                        setNotification: self.setNotification)
                 }
             }
@@ -62,19 +58,19 @@ struct BusServiceView: View {
         .listStyle(.insetGrouped)
         .task {
             await reloadArrivalTimes()
-            } catch {
-                log(error.localizedDescription)
-            }
-            do {
             isLiveActivityActive = ArrivalActivityController.activity(serviceNo: busService.serviceNo,
                                                                       busStopCode: busStopCode) != nil
             do {
                 try await dataManager.reloadBusRoutes()
-            reloadBusRoutes()
+            } catch {
+                log(error.localizedDescription)
+            }
+            do {
                 try await dataManager.reloadBusRoutePolylines()
             } catch {
                 log(error.localizedDescription)
             }
+            reloadBusRoutes()
             updateMapDisplay()
         }
         .onDisappear {
@@ -158,7 +154,6 @@ struct BusServiceView: View {
                 }
             }
             log("Arrival time data updated.")
-            isInitialDataLoading = false
         } catch {
             log(error.localizedDescription)
         }
@@ -283,9 +278,6 @@ extension BusServiceView {
 
     /// Arrivals do not say which way a bus is going, so the direction is the one that passes this bus stop.
     func routeDirection() -> BusRouteDirection {
-        if let direction = busService.direction {
-            return direction
-        }
         let passesBusStop = { (direction: BusRouteDirection) in
             dataManager.busRoute(for: busService.serviceNo, direction: direction)
                 .contains { $0.direction == direction && $0.stopCode == busStopCode }
