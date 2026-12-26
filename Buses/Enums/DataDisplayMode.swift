@@ -11,5 +11,4 @@ enum DataDisplayMode {
     case busStop
     case favoriteLocationCustomData
     case favoriteLocationLiveData
-    case notificationItem
 }

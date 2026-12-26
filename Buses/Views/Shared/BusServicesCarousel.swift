@@ -10,12 +10,12 @@ import SwiftUI
 struct BusServicesCarousel: View {
 
     @Environment(\.scenePhase) var scenePhase
-    @Environment(DataManager.self) var dataManager
     @Environment(FavoritesManager.self) var favorites
 
     var dataDisplayMode: DataDisplayMode
 
     @State var isInitialDataLoaded: Bool = false
+    @State var hasLoadingFailed: Bool = false
     @State var busServices: [BusService] = []
     @State private var carouselWidth: CGFloat = 360.0
     var locationName: String
@@ -50,9 +50,7 @@ struct BusServicesCarousel: View {
                 ScrollView(.horizontal, showsIndicators: false) {
                     LazyHStack(spacing: Self.itemSpacing) {
                         ForEach(busServices, id: \.hashValue) { bus in
-                            NavigationLink(value: ViewPath.busService(bus,
-                                                                      atLocation: locationName,
-                                                                      forBusStopCode: busStopCode ?? "")) {
+                            NavigationLink(value: viewPath(for: bus)) {
                                 VStack(alignment: .center, spacing: 2.0) {
                                     BusNumberPlateView(
                                         serviceNo: bus.serviceNo,
@@ -93,28 +91,18 @@ struct BusServicesCarousel: View {
                 }
             } else {
                 HStack(alignment: .center) {
-                    if dataDisplayMode == .favoriteLocationCustomData {
-                        if (favoriteLocation?.busServices?.count ?? 0) == 0 {
-                            Text("Favorites.Hint.NoBusServices")
-                                .font(.body)
-                                .foregroundColor(.secondary)
-                        } else {
-                            Text("Shared.BusStop.BusServices.None")
-                                .font(.body)
-                                .foregroundColor(.secondary)
-                        }
-                    } else {
-                        Text("Shared.BusStop.BusServices.None")
-                            .font(.body)
-                            .foregroundColor(.secondary)
-                    }
+                    Text(emptyMessage)
+                        .font(.body)
+                        .foregroundColor(.secondary)
                 }
                 .padding(.horizontal, 16.0)
             }
         }
         .task {
             await reloadArrivalTimes()
-            isInitialDataLoaded = true
+            if !Task.isCancelled {
+                isInitialDataLoaded = true
+            }
         }
         .onReceive(timer, perform: { _ in
             Task {
@@ -131,13 +119,25 @@ struct BusServicesCarousel: View {
             }
         }
         .onChange(of: favorites.updateViewFlag, { _, _ in
-            if dataDisplayMode != .busStop && dataDisplayMode != .notificationItem {
+            if dataDisplayMode != .busStop {
                 log("View update signal received from favorites handler.")
                 Task {
                     await reloadArrivalTimes()
                 }
             }
         })
+    }
+
+    /// Services in a custom location each come from their own bus stop.
+    func viewPath(for bus: BusService) -> ViewPath {
+        .busService(bus, atLocation: locationName, forBusStopCode: busStopCode ?? bus.busStopCode ?? "")
+    }
+
+    var emptyMessage: LocalizedStringKey {
+        if dataDisplayMode == .favoriteLocationCustomData && (favoriteLocation?.busServices ?? []).isEmpty {
+            return "Favorites.Hint.NoBusServices"
+        }
+        return hasLoadingFailed ? "Intents.Error.ArrivalsUnavailable" : "Shared.BusStop.BusServices.None"
     }
 
     func reloadArrivalTimes() async {
@@ -157,35 +157,38 @@ struct BusServicesCarousel: View {
                     try await reloadArrivalTimes(for: favoriteLocation,
                                                  favoriteBusServices: favoriteBusServicesSorted)
                 }
-            case .notificationItem:
-                break // Mode not supported
             }
+            hasLoadingFailed = false
         } catch {
-            log(error.localizedDescription)
+            log(error.localizedDescription, level: .error)
+            hasLoadingFailed = !Task.isCancelled
         }
     }
 
     func reloadArrivalTimes(for favoriteLocation: FavoriteLocation,
                             favoriteBusServices: [FavoriteBusService]) async throws {
-        busServices = favoriteBusServices.reduce(
-            into: [BusService](), { partialResult, favoriteBusService in
-                var busService: BusService = BusService(serviceNo: favoriteBusService.serviceNo ?? "",
-                                                        operator: .unknown)
-                busService.busStopCode = favoriteBusService.busStopCode
-                partialResult.append(busService)
-            })
-        var fetchedBusServices: [BusService] = []
-        for busService in busServices {
-            if var fetchedBusService = try await transit.busArrivals(
-                for: busService.busStopCode ?? "").arrivals?
-                .first(where: { fetchedBusService in
-                    fetchedBusService.serviceNo == busService.serviceNo
+        var reloadedBusServices: [BusService] = []
+        var reloadError: Error?
+        // Read up front, as favorites can be deleted while waiting for arrivals
+        let services = favoriteBusServices.map { (serviceNo: $0.serviceNo ?? "", busStopCode: $0.busStopCode ?? "") }
+        for service in services {
+            do {
+                if var busService = try await transit.busArrivals(for: service.busStopCode).arrivals?
+                    .first(where: { $0.serviceNo == service.serviceNo }) {
+                    busService.busStopCode = service.busStopCode
+                    reloadedBusServices.append(busService)
+                }
+            } catch {
+                reloadError = error
+                if let previousBusService = busServices.first(where: {
+                    $0.serviceNo == service.serviceNo && $0.busStopCode == service.busStopCode
                 }) {
-                fetchedBusService.busStopCode = busService.busStopCode
-                fetchedBusServices.append(fetchedBusService)
+                    reloadedBusServices.append(previousBusService)
+                }
             }
         }
-        busServices = fetchedBusServices
+        busServices = reloadedBusServices
+        if let reloadError { throw reloadError }
     }
 
 }
