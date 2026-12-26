@@ -285,14 +285,15 @@ extension UnifiedView {
                 }) {
                     Button {
                         Task {
-                            await favorites.addFavoriteLocation(
+                            let isSaved = await favorites.addFavoriteLocation(
                                 busStop: stop.wrappedValue,
                                 usesLiveBusStopData: true
                             )
                             toaster.showToast(
-                                localized("Shared.BusStop.Toast.Favorited",
-                                          replacing: stop.wrappedValue.name()),
-                                type: .checkmark,
+                                isSaved ? localized("Shared.BusStop.Toast.Favorited",
+                                                    replacing: stop.wrappedValue.name())
+                                        : localized("Favorites.Error.NotSaved"),
+                                type: isSaved ? .checkmark : .exclamation,
                                 hidesAutomatically: true
                             )
                         }

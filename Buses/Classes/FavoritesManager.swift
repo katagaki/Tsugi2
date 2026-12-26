@@ -24,7 +24,9 @@ class FavoritesManager {
 
     init(container: ModelContainer = FavoritesStore.container) {
         context = container.mainContext
-        LegacyFavoritesMigrator.migrateIfNeeded(into: context)
+        if !isStoreUnavailable {
+            LegacyFavoritesMigrator.migrateIfNeeded(into: context)
+        }
         reloadData()
         normalizeViewIndexes()
         log("Favorites data loaded.")
@@ -79,38 +81,30 @@ class FavoritesManager {
         }
     }
 
-    func addBusServiceToFavoriteLocation(_ favoriteLocation: FavoriteLocation,
-                                         busStop: BusStop,
-                                         busService: BusService) async {
-        addBusServiceToFavoriteLocation(favoriteLocation, stopCode: busStop.code, serviceNo: busService.serviceNo)
+    /// Whether the store could not be opened, which leaves favorites in memory only.
+    var isStoreUnavailable: Bool {
+        context.container.configurations.contains(where: \.isStoredInMemoryOnly)
     }
 
     func addBusServiceToFavoriteLocation(_ favoriteLocation: FavoriteLocation,
                                          stopCode: String,
-                                         busService: BusService) async {
-        addBusServiceToFavoriteLocation(favoriteLocation, stopCode: stopCode, serviceNo: busService.serviceNo)
-    }
-
-    private func addBusServiceToFavoriteLocation(_ favoriteLocation: FavoriteLocation,
-                                                 stopCode: String,
-                                                 serviceNo: String) {
-        let favoriteBusService = FavoriteBusService(busStopCode: stopCode, serviceNo: serviceNo,
+                                         busService: BusService) async -> Bool {
+        let favoriteBusService = FavoriteBusService(busStopCode: stopCode, serviceNo: busService.serviceNo,
                                                     viewIndex: favoriteLocation.busServices?.count ?? 0)
         context.insert(favoriteBusService)
         favoriteBusService.location = favoriteLocation
         log("Favorite bus service added to favorite location.")
-        save()
+        return save()
     }
 
     func addFavoriteLocation(busStop: BusStop,
-                             nickname: String = "",
-                             usesLiveBusStopData: Bool = false) async {
+                             usesLiveBusStopData: Bool = false) async -> Bool {
         moveAllDown()
         context.insert(FavoriteLocation(busStopCode: busStop.code,
-                                        nickname: nickname == "" ? busStop.description : nickname,
+                                        nickname: busStop.description,
                                         usesLiveBusStopData: usesLiveBusStopData))
         log("Favorite location added using bus stop.")
-        save()
+        return save()
     }
 
     func createNewFavoriteLocation(nickname: String) async {
@@ -192,11 +186,14 @@ class FavoritesManager {
         save()
     }
 
+        return isSaved
     func find(_ serviceNo: String, in favoriteLocation: FavoriteLocation) -> Bool {
         return (favoriteLocation.busServices ?? []).contains { $0.serviceNo == serviceNo }
     }
 
-    private func save(reloading: Bool = true) {
+    @discardableResult
+    private func save(reloading: Bool = true) -> Bool {
+        var isSaved = !isStoreUnavailable
         do {
             if context.hasChanges {
                 try context.save()
@@ -204,7 +201,8 @@ class FavoritesManager {
                 WidgetCenter.shared.reloadAllTimelines()
             }
         } catch {
-            log(error.localizedDescription)
+            log(error.localizedDescription, level: .error)
+            isSaved = false
         }
         if reloading {
             reloadData()

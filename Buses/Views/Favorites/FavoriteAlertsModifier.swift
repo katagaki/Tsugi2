@@ -17,6 +17,8 @@ struct FavoriteAlertsModifier: ViewModifier {
 
     var favorites: FavoritesManager
 
+    @State private var isStoreUnavailableAlertPresented: Bool = false
+
     func body(content: Content) -> some View {
         content
             .alert("Favorites.New.Title", isPresented: $isNewPending) {
@@ -54,6 +56,13 @@ struct FavoriteAlertsModifier: ViewModifier {
                 } label: {
                     Text("Alert.Save")
                 }
+            }
+            .alert("Favorites.Error.Unavailable.Title", isPresented: $isStoreUnavailableAlertPresented) {
+            } message: {
+                Text("Favorites.Error.Unavailable.Message")
+            }
+            .onAppear {
+                isStoreUnavailableAlertPresented = favorites.isStoreUnavailable
             }
     }
 

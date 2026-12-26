@@ -172,10 +172,13 @@ struct BusServiceView: View {
     }
 
     func addToFavorites(_ location: FavoriteLocation) async {
-        await favorites.addBusServiceToFavoriteLocation(
+        guard await favorites.addBusServiceToFavoriteLocation(
             location,
             stopCode: busStopCode,
-            busService: busService)
+            busService: busService) else {
+            toaster.showToast(localized("Favorites.Error.NotSaved"), type: .exclamation, hidesAutomatically: true)
+            return
+        }
         toaster.showToast(
             localized("Shared.BusArrival.Toast.Favorited",
                       replacing: busService.serviceNo, location.nickname ??

@@ -1071,6 +1071,183 @@
         }
       }
     },
+    "Favorites.Error.NotSaved": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your favorites could not be saved."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "お気に入りを保存できませんでした。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "즐겨찾기를 저장할 수 없습니다."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kegemaran anda tidak dapat disimpan."
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "உங்கள் பிடித்தவற்றைச் சேமிக்க முடியவில்லை."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ไม่สามารถบันทึกรายการโปรดได้"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không thể lưu mục yêu thích của bạn."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法保存收藏。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法儲存收藏。"
+          }
+        }
+      }
+    },
+    "Favorites.Error.Unavailable.Message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your favorites could not be opened, and changes you make now will not be kept. Free up some storage, then close and reopen the app."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "お気に入りを開けませんでした。今行った変更は保存されません。ストレージの空き容量を増やしてから、アプリを終了して開き直してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "즐겨찾기를 열 수 없으며, 지금 변경한 내용은 유지되지 않습니다. 저장 공간을 확보한 다음 앱을 종료했다가 다시 여세요."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kegemaran anda tidak dapat dibuka, dan perubahan yang dibuat sekarang tidak akan disimpan. Kosongkan sedikit storan, kemudian tutup dan buka semula app."
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "உங்கள் பிடித்தவற்றைத் திறக்க முடியவில்லை, இப்போது செய்யும் மாற்றங்கள் சேமிக்கப்படாது. சேமிப்பிடத்தைக் காலியாக்கி, பயன்பாட்டை மூடி மீண்டும் திறக்கவும்."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ไม่สามารถเปิดรายการโปรดได้ และการเปลี่ยนแปลงในตอนนี้จะไม่ถูกเก็บไว้ โปรดเพิ่มพื้นที่ว่าง แล้วปิดและเปิดแอปอีกครั้ง"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không thể mở mục yêu thích của bạn và các thay đổi lúc này sẽ không được giữ lại. Hãy giải phóng bớt dung lượng, sau đó đóng và mở lại ứng dụng."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法打开收藏，现在所做的更改将不会保留。请释放一些储存空间，然后关闭并重新打开App。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法開啟收藏，現在所做的更改將不會保留。請釋放一些儲存空間，然後關閉並重新開啟App。"
+          }
+        }
+      }
+    },
+    "Favorites.Error.Unavailable.Title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Favorites Unavailable"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "お気に入りを利用できません"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "즐겨찾기를 사용할 수 없음"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kegemaran Tidak Tersedia"
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "பிடித்தவை கிடைக்கவில்லை"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "รายการโปรดใช้งานไม่ได้"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mục yêu thích không khả dụng"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "收藏不可用"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法使用收藏"
+          }
+        }
+      }
+    },
     "Favorites.Hint.NoBusServices": {
       "localizations": {
         "en": {

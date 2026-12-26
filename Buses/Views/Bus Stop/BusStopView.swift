@@ -100,10 +100,12 @@ struct BusStopView: View {
                 }) {
                     Button {
                         Task {
-                            await favorites.addFavoriteLocation(busStop: busStop, usesLiveBusStopData: true)
-                            toaster.showToast(localized("Shared.BusStop.Toast.Favorited",
-                                                        replacing: busStop.name()),
-                                              type: .checkmark,
+                            let isSaved = await favorites.addFavoriteLocation(busStop: busStop,
+                                                                              usesLiveBusStopData: true)
+                            toaster.showToast(isSaved ? localized("Shared.BusStop.Toast.Favorited",
+                                                                  replacing: busStop.name())
+                                                      : localized("Favorites.Error.NotSaved"),
+                                              type: isSaved ? .checkmark : .exclamation,
                                               hidesAutomatically: true)
                         }
                     } label: {
