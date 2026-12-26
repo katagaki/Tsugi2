@@ -12,10 +12,6 @@ enum MRTDataService {
         string: "https://www.lta.gov.sg/content/ltagov/en/map/fare-calculator.html"
     )!
 
-    static let officialRailMapURL = URL(
-        string: "https://www.lta.gov.sg/content/ltagov/en/map/train.html"
-    )!
-
     static func loadBundledDistances() -> MRTDistanceData {
         guard let url = Bundle.main.url(forResource: "MRTDistances", withExtension: "json"),
               let data = try? Data(contentsOf: url),
@@ -100,24 +96,9 @@ enum MRTDataService {
                     isLRT: network.lowercased().contains("lrt")
                 )
                 stations.append(station)
-            } else if geomType == "LineString",
-                      let rawCoords = geometry["coordinates"] as? [[Double]],
-                      let name = properties["name"] as? String {
-                let segment = rawCoords.compactMap { pair -> MRTCoordinate? in
-                    guard pair.count >= 2 else { return nil }
-                    return MRTCoordinate(latitude: pair[1], longitude: pair[0])
-                }
-                guard segment.count >= 2 else { continue }
-                let network = (properties["network"] as? String) ?? ""
-                lines.append(MRTLine(
-                    id: name,
-                    name: name,
-                    lineColorName: (properties["line_color"] as? String) ?? "gray",
-                    isLRT: network.lowercased().contains("lrt"),
-                    segments: [segment]
-                ))
-            } else if geomType == "MultiLineString",
-                      let rawSegments = geometry["coordinates"] as? [[[Double]]],
+            } else if let rawSegments = (geometry["coordinates"] as? [[[Double]]])
+                        ?? (geometry["coordinates"] as? [[Double]]).map({ [$0] }),
+                      geomType == "LineString" || geomType == "MultiLineString",
                       let name = properties["name"] as? String {
                 let segments = rawSegments.compactMap { rawCoords -> [MRTCoordinate]? in
                     let segment = rawCoords.compactMap { pair -> MRTCoordinate? in
@@ -131,7 +112,6 @@ enum MRTDataService {
                 lines.append(MRTLine(
                     id: name,
                     name: name,
-                    lineColorName: (properties["line_color"] as? String) ?? "gray",
                     isLRT: network.lowercased().contains("lrt"),
                     segments: segments
                 ))

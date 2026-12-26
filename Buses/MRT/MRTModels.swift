@@ -28,10 +28,6 @@ struct MRTStation: Codable, Identifiable, Hashable, Sendable {
         CLLocation(latitude: latitude, longitude: longitude)
     }
 
-    var codesDisplay: String {
-        codes.joined(separator: " / ")
-    }
-
     var primaryColor: Color {
         codes.first.map { MRTLineStyle.color(forStationCode: $0) } ?? MRTLineStyle.lrtColor
     }
@@ -50,7 +46,6 @@ struct MRTStation: Codable, Identifiable, Hashable, Sendable {
 struct MRTLine: Codable, Identifiable, Hashable, Sendable {
     let id: String
     let name: String
-    let lineColorName: String
     let isLRT: Bool
     let segments: [[MRTCoordinate]]
 

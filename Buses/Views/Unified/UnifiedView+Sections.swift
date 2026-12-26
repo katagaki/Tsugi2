@@ -109,8 +109,6 @@ extension UnifiedView {
             BusStopView(busStop: busStop)
         case .mrtStation(let station):
             MRTStationView(station: station)
-        case .fareCalculator:
-            MRTFareCalculatorView()
         case .fareCalculatorFrom(let stationID):
             MRTFareCalculatorView(initialOriginID: stationID)
         case .moreLicenses:

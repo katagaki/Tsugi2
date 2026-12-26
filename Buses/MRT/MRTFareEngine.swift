@@ -12,23 +12,8 @@ struct MRTRouteLeg: Identifiable, Hashable {
 }
 
 struct MRTFareResult {
-    let origin: MRTStation
-    let destination: MRTStation
-    let path: [MRTStation]
     let legs: [MRTRouteLeg]
-    let exactDistanceKm: Double
-    let roundedDistanceTenthsKm: Int
     let faresByCardType: [MRTCardType: (regular: Int, earlyBird: Int)]
-    let isExceptionPair: Bool
-    let usesEstimatedLink: Bool
-
-    var formattedDistance: String {
-        String(format: "%.1f km", Double(roundedDistanceTenthsKm) / 10.0)
-    }
-
-    var stopCount: Int {
-        max(0, path.count - 1)
-    }
 
     func fareCents(for cardType: MRTCardType, timeBand: MRTTimeBand) -> Int? {
         guard let pair = faresByCardType[cardType] else { return nil }
@@ -45,7 +30,6 @@ struct MRTFareEngine {
     private struct Edge {
         let toIndex: Int
         let km: Double
-        let isEstimated: Bool
     }
 
     private let stations: [MRTStation]
@@ -109,18 +93,15 @@ struct MRTFareEngine {
             }
 
             let km: Double
-            let isEstimated: Bool
             if let matchedKm {
                 km = matchedKm
-                isEstimated = false
             } else {
                 let straightKm = stationA.location.distance(from: stationB.location) / 1000.0
                 km = max(0.3, straightKm * 1.15)
-                isEstimated = true
             }
 
-            adj[a].append(Edge(toIndex: b, km: km, isEstimated: isEstimated))
-            adj[b].append(Edge(toIndex: a, km: km, isEstimated: isEstimated))
+            adj[a].append(Edge(toIndex: b, km: km))
+            adj[b].append(Edge(toIndex: a, km: km))
         }
 
         func connectSequence(_ indices: [Int]) {
@@ -196,7 +177,6 @@ struct MRTFareEngine {
         let n = stations.count
         var dist = Array(repeating: Double.infinity, count: n)
         var prev = Array(repeating: -1, count: n)
-        var usedEst = Array(repeating: false, count: n)
         var visited = Array(repeating: false, count: n)
 
         dist[startIdx] = 0.0
@@ -216,7 +196,6 @@ struct MRTFareEngine {
                 if candidate < dist[edge.toIndex] {
                     dist[edge.toIndex] = candidate
                     prev[edge.toIndex] = u
-                    usedEst[edge.toIndex] = usedEst[u] || edge.isEstimated
                 }
             }
         }
@@ -260,40 +239,11 @@ struct MRTFareEngine {
                     earlyBird: max(0, ebBase + delta)
                 )
             }
-        func prefixes(of station: MRTStation) -> [String] {
-            station.codes.map { normalizePrefix(MRTLineStyle.prefix(of: $0)) }
-        }
-
-        func sharedPrefixes(_ a: MRTStation, _ b: MRTStation) -> [String] {
-            let pB = prefixes(of: b)
-            let shared = prefixes(of: a).filter(pB.contains)
-            return shared.isEmpty ? Array(pB.prefix(1)) : shared
-        }
-
         }
 
         return MRTFareResult(
-            origin: origin,
-            destination: destination,
-        func finishLeg() {
-            let prefix = candidatePrefixes.first ?? ""
-            legs.append(MRTRouteLeg(
-                id: "\(legs.count)-\(prefix)",
-                lineName: MRTLineStyle.lineName(forPrefix: prefix),
-                stations: currentStations
-            ))
-        }
-
-            path: path,
             legs: buildLegs(for: path),
-            exactDistanceKm: totalKm,
-            roundedDistanceTenthsKm: roundedTenths,
-            faresByCardType: faresByCardType,
-            isExceptionPair: exceptionAdjustment != 0,
-            usesEstimatedLink: usedEst[endIdx]
-            } else {
-                candidatePrefixes = continuingPrefixes
-                currentStations.append(path[i + 1])
+            faresByCardType: faresByCardType
         )
     }
 
@@ -310,10 +260,29 @@ struct MRTFareEngine {
             }
         }
 
+        func prefixes(of station: MRTStation) -> [String] {
+            station.codes.map { normalizePrefix(MRTLineStyle.prefix(of: $0)) }
+        }
+
+        func sharedPrefixes(_ a: MRTStation, _ b: MRTStation) -> [String] {
+            let pB = prefixes(of: b)
+            let shared = prefixes(of: a).filter(pB.contains)
+            return shared.isEmpty ? Array(pB.prefix(1)) : shared
+        }
+
         var legs: [MRTRouteLeg] = []
         // Neighbouring stations can share several lines, so keep every line that still fits the leg
         var candidatePrefixes = sharedPrefixes(path[0], path[1])
         var currentStations: [MRTStation] = [path[0], path[1]]
+
+        func finishLeg() {
+            let prefix = candidatePrefixes.first ?? ""
+            legs.append(MRTRouteLeg(
+                id: "\(legs.count)-\(prefix)",
+                lineName: MRTLineStyle.lineName(forPrefix: prefix),
+                stations: currentStations
+            ))
+        }
 
         for i in 1..<(path.count - 1) {
             let stepPrefixes = sharedPrefixes(path[i], path[i + 1])
@@ -322,6 +291,9 @@ struct MRTFareEngine {
                 finishLeg()
                 candidatePrefixes = stepPrefixes
                 currentStations = [path[i], path[i + 1]]
+            } else {
+                candidatePrefixes = continuingPrefixes
+                currentStations.append(path[i + 1])
             }
         }
         finishLeg()

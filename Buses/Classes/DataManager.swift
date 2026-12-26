@@ -26,7 +26,6 @@ class DataManager {
     var isMRTDataLoading: Bool = false
     var showsMRTOnMap: Bool = true
     var selectedMRTStation: MRTStation?
-    var mrtFocusStation: MRTStation?
     @ObservationIgnored lazy var mrtDistanceData: MRTDistanceData = MRTDataService.loadBundledDistances()
 
     func busStop(code: String) -> BusStop? {

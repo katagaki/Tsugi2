@@ -54,17 +54,13 @@ struct KatsuView: View {
                             ForEach(Array(line.segments.enumerated()), id: \.offset) { _, segment in
                                 let coords = segment.map(\.clCoordinate)
                                 MapPolyline(coordinates: coords)
-                                    .stroke(.white.opacity(0.85), style: StrokeStyle(
-                                        lineWidth: line.isLRT ? 3.0 : 5.0,
-                                        lineCap: .round,
-                                        lineJoin: .round
+                                    .stroke(.white.opacity(0.85), style: routeStrokeStyle(
+                                        lineWidth: line.isLRT ? 3.0 : 5.0
                                     ))
                                     .mapOverlayLevel(level: .aboveRoads)
                                 MapPolyline(coordinates: coords)
-                                    .stroke(line.color, style: StrokeStyle(
-                                        lineWidth: line.isLRT ? 1.8 : 3.2,
-                                        lineCap: .round,
-                                        lineJoin: .round
+                                    .stroke(line.color, style: routeStrokeStyle(
+                                        lineWidth: line.isLRT ? 1.8 : 3.2
                                     ))
                                     .mapOverlayLevel(level: .aboveRoads)
                             }
